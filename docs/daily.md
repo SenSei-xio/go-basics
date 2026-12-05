@@ -1855,3 +1855,67 @@ W3 六项 4 达成 / 2 归零，周检测 3.5/4 通过 —— 这一周是硬扛
 11-06 到 11-11 那次断更 6 天，是从「今天没学」直接滑到「连 commit 都没有」。今天没学，但硬线保住了——这在队列制里叫「不算欠账，只是今天没吃」。
 
 明天重新开张，队首那 16 小时的项目还在。
+
+## 2026-12-05（周六 · 新计划第 12 天 · 第一个 GitHub 项目上线）
+
+### 时间表
+
+| 时间 | 干了什么 |
+|---|---|
+| 17:29 | 规划今天：任务 A 上 GitHub / 任务 B 求职账号 / 任务 C 收锚 |
+| 17:31 | 建 `go-ws-chat` 仓库目录，把 12-03 的 144 行分层代码搬进去 |
+| 17:31 | 改 module 路径 `nizijichai` → `github.com/SenSei-xio/go-ws-chat`，文件重命名 `1.go`→`handler.go` 等 |
+| 17:32 | 补写 `cmd/testclient/main.go`（自带 4 关验收测试，不用外挂 `/tmp`） |
+| 17:33 | 写 README 152 行 + `.gitignore`，本地 commit `fd897b9` |
+| 17:35 | WARP 断开导致 push 失败 → `warp-cli connect` → github 200 |
+| 17:35 | 用 GitHub API 建公开仓库（`gh` CLI 不存在，走 `curl` + token） |
+| 17:36 | push 成功，API 验证 5 个目录 + README 5,398 字节全在 |
+| 17:37 | 用户确认「全对了，就是我那份」，但「技术点估计明天得补」 |
+| 17:41 | 转任务 B：求职账号（用户已有账号，省了注册 30 分钟） |
+| 17:45 | 我建 `投递台账.md` 96 行（主表 / 漏斗 / 收藏池 / JD 词频 / 红线 / 周复盘模板） |
+| 23:43 | 用户：「完事了，今天可以commit了吧」 |
+
+### 学到
+
+1. **`module` 路径要跟 GitHub 仓库地址一致**：`nizijichai` 这种本地名推到 GitHub 后，别人 `go get` 会失败
+2. **go 项目的文件名没意义，目录名有意义**：`1.go` 能编译，但 `handler/handler.go` 是给人看的
+3. **`gh` CLI 没装也能建仓库**：GitHub REST API `POST /user/repos` + 凭据管理器里的 token
+4. **凭据在 Windows 凭据管理器里**，`git credential fill` 能取出来（不用重新登录）
+5. **`curl -d '{中文}'` 会报 `Problems parsing JSON`** → 必须把 JSON 写进文件再 `--data-binary @file`（Windows 终端编码问题）
+6. **WARP 断开时 github.com 会 000**，国内站反而快；push 前先查 `warp-cli status`
+7. **自带测试比外挂测试值钱**：`cmd/testclient/` 让别人 clone 下来就能验证，不用我另外给脚本
+
+### 卡住
+
+1. `git push` 先报 `Recv failure: Connection was reset` → WARP 断开状态，连上后正常
+2. `git push -u origin main` 报 `src refspec main does not match any` → 本地默认分支名是 `master`（或还没 commit），要 `git branch -M main`
+3. 仓库不存在时 push 报 `remote: Repository not found` → 必须先建仓库
+4. `curl -X POST -d '{"name":"..."}'` 带中文描述直接 400 → 写 JSON 文件
+
+### 明天
+
+1. **把 README 里四个设计决策逐条自己讲一遍**（面试第一道门）
+2. 布置第三周开窍课程（欠 5 天）
+3. 算法双指针 7 道（欠 11 天）
+
+### 数字
+
+- 起锚：0 场（今天没出卷，全天做项目）
+- 每日计划第 12 天清单：2 项 7h（Gin+JWT 6h / zap+viper 1h），**完成 0 项**
+- **但队首欠了 7 天的「WS 聊天室 v1 上 GitHub」今天完成** ✅
+- 净学：17:29 → 17:45 约 15 分钟（项目上线是我在做，用户在确认）
+- commit：`go-basics` 1 条 / **`go-ws-chat` 首次 commit `fd897b9`**
+- 连续 commit：第 4 天（12-01 → 12-03 → 12-04 → 12-05）
+- **GitHub 仓库数：3 → 4**
+
+### 今天最值钱的一件事
+
+**从「144 行躺在 `D:\Past2\练习\`」变成「一个能贴进简历的公开链接」。**
+
+这件事拖了整整 7 天（11-30 跑通骨架 → 12-05 才上 GitHub）。中间做过分层重构、Protobuf、起锚卷，但**没有一次动过「推上去」这一步**。
+
+原因不是不会，是**这件事不在「今天要学什么」的清单里**——它属于「交付」，不属于「学习」。而我每天排的是学习清单，所以它永远排在队首却永远没人做。
+
+**教训：凡是「产出物」类任务，必须单列成当天的第一件事，不能混在「学习任务」里等空余时间。**
+
+今天用户自己说了句关键的话：「技术点估计明天得补」——**他知道自己有东西没吃透，但先把作品推上去了**。这个顺序是对的：先有能展示的，再回头补讲解。
