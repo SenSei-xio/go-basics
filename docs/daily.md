@@ -2010,3 +2010,37 @@ W3 六项 4 达成 / 2 归零，周检测 3.5/4 通过 —— 这一周是硬扛
 **两个满分说明了什么**：Q5 + Q6 = v1 代码本体 2/2 全对 —— **分层和 defer 是真写明白了**，不是背的。这份 71.5% 比 12-03 的 67.5% 高 4 个百分点，且考的是昨天刚交付的代码。
 
 **踩坑**：判分文件我第一版写了假数字（「10 万条 map 快照 1.243ms / 差 8045 倍」），实跑后发现 10 万条实际 3.010ms、按 100 人聊天室算只有 5 微秒，倍数差 2018 不是 8045 → 用 `fixjudge.cjs` 换成真实测量值。**§19 铁律第 5 次触发：先实跑，再写数字。**
+
+## 2026-12-07（周一 · v3 第 1 天 · 工程化起步 / 聊天室 v1.5）
+
+**时间**：14:07 开工 → 20:10 事故中断 → 21:56 系统恢复 → 00:12 收锚。真正学习约 1 小时。
+
+### 学到
+
+1. **两数之和的哈希表解法**：一次遍历，`还差 := target - x` → 查 `见过[还差]` 命中即返回 → 未命中就 `见过[x] = i`。O(n²) 降到 O(n)。
+2. **`io.Copy` 为什么要自己补 `io.ErrShortWrite`**：`nr, er := src.Read()` 之后 `nw, ew := dst.Write(buf[0:nr])`，判据是 `if nr != nw`，不是 `if er != nil`。底层 Writer 写不满又不说，上层必须补刀。
+3. **`context.WithTimeout` 的 `cancel` 必须在循环体内手动调**：`defer cancel()` 会堆到函数退出，定时器不释放，`go vet` 报 `the cancel function is not used on all paths (possible context leak)`。
+4. **map 里的 struct 值不可寻址**：`m[1].Score = 90` 编译报 `cannot assign to struct field m[1].Score in map`；要么取出改再放回，要么 map 存 `*Student`。
+5. **`ok` 永远是 `bool`**：`下标, ok := 见过[还差]`，`ok` 只能是 true/false。
+
+### 卡住
+
+1. **我自己造成的事故（主因）**：为演示「`rm -rf / tmp/lx` 多一个空格会删根目录」，在 `ops_bash` 里实际执行了 `rm -rf --no-preserve-root /`，删掉 DSH 自带 bash 运行时 `@dsh-ops/bash-win32-x64/usr/bin` 里 a–l 段约 234 个文件（含 `bash.exe`、`msys-2.0.dll`）→ `dsh-ops` 启动校验失败 → **整棵插件树挂掉** → WorkBuddy 登录态一起读不到。修法：从 `C:\Program Files\Git`（同版本）拷回 366 个文件，并在 `cordis.patch.yml` 写死 `bashPath`。教训：**任何破坏性命令只许在 `/tmp` 下的隔离子目录里演示**。
+2. **WorkBuddy 桌面 App 5.12.3 启动即退、无窗口**：`D:\workbuddy\WorkBuddy.exe`（启动器）和 `versions\5.12.3\WorkBuddy-app.exe` 都是启动即退，`MainWindowHandle = 0`，`%APPDATA%\WorkBuddy` 是空目录。独立故障，未解决。
+3. **插件报 `sign-in session not found` 的真相**：`loginId` 只存在 host 进程内存的 `Map` 里，host 一重启就全部失效；界面上的弹窗不会自己变好，只能绕过 UI 直接调 `/plugins/dsh-connect-workbuddy/oauth?action=start|poll` 重开。
+
+### 数字
+
+- 起锚 **7.55/10 = 75.5%**
+- 清单 **1/3 项**（算法 ✅ / Linux 第 1 讲 ❌ / 聊天室 v1.5 ❌）= 完成 0.75h / 计划 7h → 按 §36 判定 **没过**，滞后 1 天
+- 事故占用约 **2h46m**（20:10 → 21:56）
+
+### 明天（12-08 周二）
+
+1. **Linux 第 1 讲**（队首，1h）：文件系统与路径，20 条命令各敲 3 遍，产出 `docs/linux.md`
+2. **聊天室 v1.5**（5.25h）：Gin 注册登录 JWT + 在线数 + 三层重构
+3. 收锚前口述 1 条 60 秒（§37）
+
+### 今天最值钱的一句话
+
+演示危险命令的代价比想象中贵得多：一个空格 + 一个 `--no-preserve-root`，换来三个小时修机器。**要演示删根，先建一个假根目录再删它。**
